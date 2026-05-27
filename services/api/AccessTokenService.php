@@ -83,7 +83,7 @@ class AccessTokenService extends Service
         );
 
         // 账户 & 等级信息（B2C/B2B2C 场景）
-        if (Yii::$app->services->devPattern->isB2C()) {
+        if ($member instanceof \addons\Member\common\models\Member) {
             $result['member'] = array_merge(
                 $memberArr,
                 [
@@ -91,14 +91,14 @@ class AccessTokenService extends Service
                     'memberLevel' => ArrayHelper::toArray($member->memberLevel),
                 ]
             );
-        } elseif(Yii::$app->services->devPattern->isB2B2C()){
+        } elseif($member instanceof \addons\Merchants\common\models\Member){
             $result['member'] = array_merge(
                 $memberArr,
                 [
                     'account'     => ArrayHelper::toArray($member->account),
                 ]
             );
-        }else {
+        }elseif($member instanceof \common\models\backend\Member) {
             $result['member'] = $memberArr;
         }
 
@@ -210,14 +210,22 @@ class AccessTokenService extends Service
      */
     private function recordLastLogin(ActiveRecord $member): void
     {
-        $dev = Yii::$app->services->devPattern;
-
-        if ($dev->isB2B2C()) {
-            Yii::$app->merchantsService->member->lastLogin($member);
-        } elseif ($dev->isSAAS()) {
+        if ($member instanceof \common\models\backend\Member) {
             Yii::$app->services->backendMember->lastLogin($member);
-        } elseif ($dev->isB2C()) {
+        } elseif ($member instanceof \addons\Member\common\models\Member) {
             Yii::$app->memberService->member->lastLogin($member);
+        } elseif ($member instanceof \addons\Merchants\common\models\Member) {
+            Yii::$app->merchantsService->member->lastLogin($member);
+        } else {
+            // 兜底：按老模式走
+            $dev = Yii::$app->services->devPattern;
+            if (Yii::$app->params['devPattern'] === DevPatternEnum::B2B2C) {
+                Yii::$app->merchantsService->member->lastLogin($member);
+            } elseif (Yii::$app->params['devPattern'] === DevPatternEnum::SAAS) {
+                Yii::$app->services->backendMember->lastLogin($member);
+            } elseif (Yii::$app->params['devPattern'] === DevPatternEnum::B2C) {
+                Yii::$app->memberService->member->lastLogin($member);
+            }
         }
     }
 }

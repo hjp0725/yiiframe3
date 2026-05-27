@@ -23,7 +23,7 @@ class LoginForm extends \common\models\forms\LoginForm
     public function rules(): array
     {
         return [
-            [['mobile', 'password', 'group'], 'required'],
+            [['username', 'password', 'group'], 'required'],
             ['password', 'validatePassword'],
             ['group', 'in', 'range' => AccessTokenGroupEnum::getKeys()],
         ];
@@ -35,7 +35,7 @@ class LoginForm extends \common\models\forms\LoginForm
     public function attributeLabels(): array
     {
         return [
-            'mobile'   => '登录帐号',
+            'username'   => '登录帐号',
             'password' => '登录密码',
             'group'    => '组别',
         ];
@@ -50,7 +50,7 @@ class LoginForm extends \common\models\forms\LoginForm
         if ($this->_user == false) {
             $class = Yii::$app->services->devPattern->member();
             $this->_user = $class::findOne([
-                'mobile' => $this->mobile,
+                'username' => $this->username,
                 'status' => StatusEnum::ENABLED,
             ]);
         }

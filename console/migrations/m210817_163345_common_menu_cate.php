@@ -15,7 +15,7 @@ class m210817_163345_common_menu_cate extends Migration
             'title' => "varchar(50) NOT NULL DEFAULT '' COMMENT '标题'",
             'app_id' => "varchar(20) NOT NULL DEFAULT '' COMMENT '应用'",
             'addons_name' => "varchar(100) NOT NULL DEFAULT '' COMMENT '插件名称'",
-            'icon' => "varchar(20) NULL DEFAULT '' COMMENT 'icon'",
+            'icon' => "varchar(50) NULL DEFAULT '' COMMENT 'icon'",
             'is_default_show' => "tinyint(2) unsigned NULL DEFAULT '0' COMMENT '默认显示'",
             'is_addon' => "tinyint(1) unsigned NULL DEFAULT '0' COMMENT '是否插件'",
             'addon_centre' => "tinyint(1) NULL DEFAULT '0' COMMENT '应用中心'",

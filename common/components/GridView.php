@@ -136,12 +136,14 @@ class GridView extends \yii\grid\GridView
         try {
             $modelClass = $this->summaryConfig['modelClass'];
             $sumField   = $this->summaryConfig['sumField'];
+            $condition   = $this->summaryConfig['condition'];
             $mainTable  = $modelClass::tableName();          // 主表真实表名
-
+            $where = ["$mainTable.status" => StatusEnum::ENABLED];
+            $where = array_merge($where, $condition);
             $query = $modelClass::find()
                 ->select([$sumField => "SUM($mainTable.$sumField)"])
                 ->from("$mainTable")
-                ->where(["$mainTable.status" => StatusEnum::ENABLED]);
+                ->where($where);
 
             $searchParams = Yii::$app->request->get('SearchModel', []);
 
